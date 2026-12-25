@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>{% block title %}Grove • Weekly meal delivery in Almaty{% endblock %}</title>
+<link rel="icon" href="/grove-fresh-assets/icons/sprout.svg">
+<style>{{grove_css|safe}}</style></head>
+{% macro token() %}<input type="hidden" name="csrf" value="{{session.token}}">{% endmacro %}
+{% macro icon(key) %}<img class="icon" src="/grove-fresh-assets/icons/{{key}}.svg" alt="">{% endmacro %}
+{% macro pic(i) %}<img loading="lazy" class="photo" src="/grove-fresh-assets/{{i}}.jpg" alt="{{names[i]}}">{% endmacro %}
+{% macro cards(items,d=0) %}
+<div class="grid">{% for r in items %}<a class="card" href="/dish/{{r.id}}?day={{d}}">{{pic(r.id)}}
+<div class="pad"><small>{{slots[slot(r)]}} · {{r.nutrients.kcal|round|int}} kcal</small>
+<h3>{{names[r.id]}}</h3><div class="row"><b>{{fmt(price(r))}}</b><span class="go">{{icon("arrow-up-right")}}</span></div></div></a>{% endfor %}</div>
+{% endmacro %}
+{% macro chart(days,order=false) %}
+{% set ns=namespace(vals=[]) %}{% for d in days %}{% set ns.vals=ns.vals+[(d.kcal if order else d.nutrients.kcal|round|int)] %}{% endfor %}
+<div class="sheet graph"><div class="row"><h3>Daily calories</h3><span class="pill">≈ {{(ns.vals|sum/7)|round|int}} kcal / day</span></div>
+<p class="sub">Per person · Weekly total {{ns.vals|sum}} kcal</p>
+<div class="hist">{% for n in ns.vals %}<div><b>{{n}}</b><i style="height:{{n*100/([1,ns.vals|max]|max)}}px"></i><span>D{{loop.index}}</span></div>{% endfor %}</div></div>
+{% endmacro %}
+{% macro receipt() %}
+<div class="sheet receipt"><small>Your order · Almaty</small><h2>{{fmt(total(week,p.people))}}</h2>
+<div class="row entry">Days <b>7</b></div><div class="row entry">People <b>{{p.people}}</b></div>
+<div class="row entry">Meals selected <b>{{state.stats.count}} / 28</b></div>
+<div class="row entry">Delivery <b>Included</b></div>
+{% if request.path!='/checkout' %}
+{% if state.stats.count==28 %}<a class="btn yellow" href="/checkout">Checkout {{icon('arrow-right')}}</a>
+{% else %}<p>Fill the remaining slots to order your week.</p>
+{% for day in state.week if none in day %}{% if loop.first %}<a class="btn yellow" href="/menu?day={{state.week.index(day)}}&slot={{day.index(none)}}">Continue planning</a>{% endif %}{% endfor %}{% endif %}
+{% endif %}</div>{% endmacro %}
+{% macro download(o) %}
+<button type="button" class="btn filelink" id="save-image">{{icon('download')}} Download receipt (PNG)</button>
+<script id="receipt-data" type="application/json">{{dict(order=o, names=names, payment=payments.get(o.method,'Pay on delivery'), slots=slots)|tojson}}</script>
+<script defer src="{{url_for('static',filename='receipt.js')}}"></script>
+{% endmacro %}
+<body><header><div class="wrap row">
+<a href="/" class="logo">{{icon('sprout')}}Grove</a>
+<nav>{% for path,title in ([('/dashboard','My plan'),('/menu','Menu'),('/orders','Orders'),('/settings','Preferences')] if g.ready else [('/','Home'),('/menu','Menu'),('/#about','How it works')]) %}
+<a class="{{'current' if request.path==path or (path=='/menu' and request.path.startswith('/dish/'))}}" href="{{path}}">{{title}}</a>{% endfor %}</nav>
+<div class="line"><span class="location">{{icon("map-pin")}} Almaty</span>{% if g.user %}<div class="line"><b>{{g.user.name}}</b><form action="/logout" method="post">{{token()}}<button class="compact">Sign out</button></form></div>
+{% else %}<a class="btn" href="/login">{{icon('user-round')}} Sign in</a>{% endif %}</div></div></header>
+<main class="wrap">{% for m in get_flashed_messages() %}<p class="notice">{{m}}</p>{% endfor %}{% block content %}{% endblock %}</main>
+<footer><div class="wrap row"><a href="/" class="logo">Grove</a><span>Almaty · Weekly meal delivery</span></div>
+<p class="wrap">Prices and nutrition values are estimates. Serving suggestions may vary. Filters only cover listed ingredients.</p></footer></body></html>

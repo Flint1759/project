@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+<a href="/menu?day={{day}}">← Menu</a><section class="split"><div class="shot">{{pic(r.id)}}</div><div>
+<small>{{slots[slot(r)]}} · {{r.grams.values()|sum|round|int}} g</small><h1>{{names[r.id]}}</h1>
+<p>{{description}}</p><details><summary>Ingredients</summary>{{r.grams|map("foodname")|join(", ")}}</details>
+<div class="tile stats">{% for k in ['kcal','Protein, g','Carbs, g','Fat, g'] %}<div><strong>{{r.nutrients[loop.index0]|round(1)}}</strong>{{k}}</div>{% endfor %}</div>
+<h2>{{fmt(price(r))}}</h2>
+{% if g.ready and compatible(r) %}
+<form action="/change" method="post">{{token()}}<input type="hidden" name="id" value="{{r.id}}"><input type="hidden" name="action" value="add">
+<div class="tools"><select name="day">{% for i in range(7) %}<option value="{{i}}" {{'selected' if day==i}}>Day {{i+1}}</option>{% endfor %}</select>
+<select name="quarter" aria-label="Portion" onchange="location.search='?day='+this.form.day.value+'&quarter='+this.value">{% for s in portions %}<option value="{{(4*s)|int}}" {{'selected' if s==r.size}}>Portion × {{s}}</option>{% endfor %}</select></div>
+<p>This updates the selected meal for everyone on your plan.</p><div class="tools"><button class="yellow">Add to plan</button><button name="next" value="1">Add and continue</button></div></form>
+{% elif g.ready %}<p>This dish does not match your preferences.</p>{% else %}<a class="btn yellow" href="{{'/settings' if g.user else '/register'}}">Plan my week</a>{% endif %}</div></section>{% endblock %}

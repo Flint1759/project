@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}<div class="row"><h1>Grove menu</h1>{% if g.ready %}<a href="/dashboard?day={{day}}">My plan · Day {{day+1}} →</a>{% endif %}</div>
+<form class="sheet tools">
+<input type="hidden" name="day" value="{{day}}">
+<input style="flex:1;min-width:180px" name="q" value="{{request.args.q}}" placeholder="Search dishes or ingredients">
+<select name="slot"><option value="">All meals</option>{% for s in slots %}<option value="{{loop.index0}}" {{'selected' if category==loop.index0|string}}>{{s}}</option>{% endfor %}</select>
+<select name="diet"><option value="">All diets</option>{% for k,v in diets.items() if k!='Any' %}<option value="{{k}}" {{'selected' if request.args.diet==k}}>{{v}}</option>{% endfor %}</select>
+<select name="sort"><option value="">Newest first</option><option value="price" {{'selected' if request.args.sort=='price'}}>Price, low to high</option><option value="protein" {{'selected' if request.args.sort=='protein'}}>High protein</option></select>
+<button>Search</button></form>
+<p>{{items|length}} {{ "dish" if items|length==1 else "dishes" }} {% if g.ready %}matching your preferences · <a class="under" href="/settings">Edit</a>{% endif %} · <a href="/menu?day={{day}}">Clear filters</a></p>
+{{cards(items,day)}}{% endblock %}

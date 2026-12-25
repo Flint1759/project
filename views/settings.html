@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block content %}
+<div class="focus"><small>01 · Food preferences</small><h1>Plan your week</h1>
+<form class="sheet" method="post" action="/generate">{{token()}}
+<div class="choices">
+<label class="field">Priority<select name="goal">{% for k,v in goals.items() %}<option value="{{k}}" {{'selected' if p.goal==k}}>{{v}}</option>{% endfor %}</select></label>
+<label class="field">Diet<select name="diet">{% for k,v in diets.items() %}<option value="{{k}}" {{'selected' if p.diet==k}}>{{v}}</option>{% endfor %}</select></label>
+<label class="field">Daily calorie goal per person<input type="number" name="target" value="{{p.target}}" min="1500" max="3200" required></label>
+<label class="field">Number of people<input type="number" name="people" value="{{p.people}}" min="1" max="8" required></label></div>
+<label class="budget"><input type="checkbox" name="budget" {{'checked' if p.budget}}> Use only budget dishes in automatic plans</label>
+<h3>What do you like?</h3><div class="taste">
+{% for k in ['chicken','beef','salmon','avocado','cheese','egg','rice','pasta','tofu','strawberries','banana','chickpeas'] %}<label><input type="checkbox" name="likes" value="{{k}}" {{'checked' if k in p.likes}}>{{labels[k]}}</label>{% endfor %}</div>
+<details class="pantry"><summary>Exclude ingredients</summary><div class="checks">{% for k,v in labels.items()|sort(attribute='1') %}<label><input type="checkbox" name="avoid" value="{{k}}" {{'checked' if k in p.avoid}}> {{v}}</label>{% endfor %}</div></details>
+<p class="sub">Automatic plans use your preferences and adjust portions to your calorie goal. Manual plans start empty. Either option replaces your current draft.</p>
+<div class="tools"><button class="yellow" name="mode" value="auto">Build my 7-day plan →</button><button name="mode" value="manual">Choose meals myself</button></div>
+</form></div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}<h1>My orders</h1>
+{% for o in g.orders %}<a class="sheet row" href="/orders/{{o.id}}">
+<div class="line mini">{{pic(o.days[0].meals[1].id)}}<div><small>{{o.created}}</small><h3>Order #{{o.id}}</h3>{{o.address.street}}</div></div>
+<span class="pill">{{o.dates[0][:5]}} — {{o.dates[-1][:5]}} · 7 deliveries</span><b>{{fmt(o.total)}} →</b></a>
+{% else %}<div class="tile"><h2>No orders yet</h2><a class="btn" href="/dashboard">Build my plan</a></div>{% endfor %}{% endblock %}

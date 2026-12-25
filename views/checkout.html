@@ -1,0 +1,61 @@
+{% extends 'base.html' %}{% block content %}
+<link rel="stylesheet" href="/grove-fresh-assets/map/leaflet.css">
+<script src="/grove-fresh-assets/map/leaflet.js"></script>
+<a href="/dashboard">← Edit my plan</a>
+<h1>Checkout</h1>
+<form method="post" class="maincols" id="checkout">{{token()}}
+<input type="hidden" name="revision" value="{{g.user.revision}}">
+<div>
+<section class="sheet"><small>01 · Almaty delivery</small><h2>Where should we deliver?</h2>
+<p>Mark your building on the map and enter your street address.</p>
+<div id="map"></div>
+<p class="sub" id="hint" role="status"></p>
+<input type="hidden" name="lat" value="{{a.lat}}"><input type="hidden" name="lon" value="{{a.lon}}">
+<label class="field">Street and house number<input required minlength="4" maxlength="150" name="street" value="{{a.street}}" placeholder="44 Abay Avenue"></label>
+<label class="field">Apartment, floor or delivery instructions<input name="details" maxlength="150" value="{{a.details}}"></label>
+<div class="schedule">
+<label class="field">First delivery date
+<input type="date" required name="delivery_date" min="{{now.date()}}" value="{{now.date()}}" max="9999-12-25"></label>
+<label class="field">Delivery time
+<select name="delivery_time" required>
+<option value="">Select time</option>
+{% for h in range(24) %}<option>{{"%02d:00"|format(h)}}</option>{% endfor %}
+</select></label>
+</div></section>
+<section class="sheet"><small>02 · Payment</small><h2>How would you like to pay?</h2>
+<div class="payment-options">
+<label class="pay"><input type="radio" name="payment" value="card" required checked><img class="payment-icon" src="/grove-fresh-assets/icons/pay-card.svg" alt=""><span class="payment-text"><strong>Bank card</strong><small>Visa / Mastercard</small></span><span class="payment-brands" aria-hidden="true"><b class="visa">VISA</b><i class="mastercard"></i></span></label>
+<label class="pay"><input type="radio" name="payment" value="kaspi"><img class="payment-icon" src="/grove-fresh-assets/icons/pay-kaspi.svg" alt=""><span class="payment-text"><strong>Kaspi QR</strong><small>QR payment</small></span><span class="payment-brands kaspi-brand" aria-hidden="true">QR</span></label>
+<label class="pay"><input type="radio" name="payment" value="wallet"><img class="payment-icon" src="/grove-fresh-assets/icons/pay-wallet.svg" alt=""><span class="payment-text"><strong>Digital wallet</strong><small>Apple Pay or Google Pay</small></span></label>
+</div><div class="payment-details" id="payment-details">
+  <div class="security-notice">
+    <strong>Payment security</strong>
+    <span>Never share your passwords, PINs or verification codes. </span>
+</div>
+  <div data-payment-form="card" class="payment-form">
+    <div class="card-preview"><div><small>Grove</small><span class="card-chip"></span></div><strong id="card-preview-number">•••• •••• •••• ••••</strong><div><span id="card-preview-holder">CARDHOLDER</span><span id="card-preview-expiry">MM/YY</span></div></div>
+    <label class="field">Card number<input id="card-number" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="•••• •••• •••• ••••" required></label>
+    <label class="field">Cardholder name<input id="card-holder" type="text" autocomplete="off" maxlength="40" placeholder="Full name" required></label>
+    <div class="payment-field-row"><label class="field">Expiry date<input id="card-expiry" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="MM/YY" required></label><label class="field">CVV<input id="card-cvv" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="•••" required></label></div>
+  </div>
+  <div data-payment-form="kaspi" class="payment-form" hidden>
+    <div class="payment-qr"><img src="/grove-fresh-assets/icons/payment-qr.svg" alt="Illustrative QR code"><div><strong>Kaspi QR</strong><b id="qr-amount">{{fmt(total(week,p.people))}}</b></div></div>
+    <label class="field">Create a 6-digit order code<input id="kaspi-code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" required disabled></label>
+  </div>
+  <div data-payment-form="wallet" class="payment-form" hidden>
+    <label class="field">Wallet provider<select id="wallet-provider" required disabled><option value="">Select a wallet</option><option>Apple Pay</option><option>Google Pay</option><option>Other digital wallet</option></select></label>
+    <label class="field">Wallet ID<input id="wallet-id" type="text" autocomplete="off" maxlength="20" placeholder="Wallet ID" required disabled></label>
+    <label class="field">Create a 6-digit order code<input id="wallet-code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" required disabled></label>
+  </div>
+</div>
+<input type="hidden" name="payment_confirmation" id="payment-confirmation" value="">
+<div class="total">Weekly total <strong id="total">{{fmt(total(week,p.people))}}</strong></div>
+<p id="payment-error" class="payment-error" role="alert" hidden></p>
+<button type="button" id="pay" >Review order →</button>
+<div class="payment-review" id="payment-review" hidden><div class="eyebrow">03 · Confirmation</div><h3>Does everything look right?</h3><p id="review-summary"></p><button type="submit" id="confirm-payment">Confirm payment</button><button type="button" class="outline" id="edit-payment">Edit</button></div>
+</section>
+</div><div class="sticky">{{receipt()}}
+{{chart(week.children)}}</div></form>
+<script src="/grove-fresh-assets/map/checkout.js"></script>
+<script src="/grove-fresh-assets/payment.js"></script>
+{% endblock %}

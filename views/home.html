@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block content %}
+{% set start='/dashboard' if g.ready else '/settings' if g.user else '/register' %}
+<section class="welcome">
+ <div class="intro">
+  <small>{{icon('truck')}} Daily delivery in Almaty</small>
+  <h1>A week of<br><em>fresh meals</em></h1>
+  <p>Choose your favorites or let us build your menu. We cook and deliver every day.</p>
+  <div class="tools"><a class="btn light" href="{{start}}">{{'My plan' if g.ready else 'Build my plan'}} {{icon('arrow-right')}}</a>
+  <a class="more" href="/menu">Browse menu</a></div>
+ </div>
+ <div class="art">
+  <a class="plate" href="/dish/38"><img src="/grove-fresh-assets/hero.jpg" alt="Chicken and avocado salad"></a>
+  <a class="caption" href="/dish/38"><span>{{icon('leaf')}}</span><div>Chicken & Avocado<b>{{picks[1].nutrients.kcal|round|int}} kcal · {{fmt(price(picks[1]))}}</b></div>{{icon('arrow-up-right')}}</a>
+ </div>
+</section>
+<div class="categories">
+{% for i,t,q in [(32,'Breakfast','slot=0'),(11,'Lunch','slot=1'),(42,'Dinner','slot=2'),(44,'Snacks','slot=3'),(47,'Vegetarian','diet=Vegetarian'),(6,'Vegan','diet=Vegan')] %}
+<a href="/menu?{{q}}">{{pic(i)}}{{t}}</a>{% endfor %}
+</div>
+<div class="row sectionhead"><h2>Menu highlights</h2><a class="more" href="/menu">All dishes {{icon('arrow-right')}}</a></div>
+{{cards(picks)}}
+<section id="about">
+<h2>How it works</h2>
+<div class="trio">{% for ic,n,t in [('sliders-horizontal','Pick your preferences','Tell us your favorite ingredients, daily calorie goal and how many people to cook for.'),('calendar-days','Plan seven days','Choose breakfast, lunch, dinner and a snack for each day.'),('truck','Enjoy daily delivery','Enter your address in Almaty. We deliver all four meals together each day.')] %}
+<div class="tile">{{icon(ic)}}<h3>{{n}}</h3><p>{{t}}</p></div>{% endfor %}</div>
+<a class="btn" href="{{start}}">Get started {{icon('arrow-right')}}</a></section>
+{% endblock %}

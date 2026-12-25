@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}{{'Sign up' if new else 'Sign in'}}{% endblock %}
+{% block content %}
+<section class="authbox">
+<img src="/grove-fresh-assets/{{'salad' if new else 'login'}}.jpg" alt="Fresh vegetable salad">
+<form method="post">{{token()}}<small>{{icon('sprout')}} {{'Your first week' if new else 'Welcome to Grove'}}</small>
+<h1>{{'Create an account' if new else 'Welcome back'}}</h1>
+<p>{{'Sign up to build your first seven-day meal plan.' if new else 'Sign in to see your menu and past orders.'}}</p>
+<label class="field">Username<input name="name" required minlength="3" maxlength="24" autocomplete="username" value="{{request.form.get('name','')}}" placeholder="Your username"></label>
+<label class="field">Password<input type="password" required minlength="8" maxlength="128" name="password" autocomplete="{{'new-password' if new else 'current-password'}}" placeholder="At least 8 characters"></label>
+{% if new %}<label class="field">Confirm password<input type="password" name="confirm" required autocomplete="new-password"></label>{% endif %}
+<button class="yellow">{{'Continue' if new else 'Sign in'}} {{icon('arrow-right')}}</button>
+<p>{% if new %}Already have an account? <a class="under" href="/login">Sign in</a>{% else %}New to Grove? <a class="under" href="/register">Sign up</a>{% endif %}</p>
+</form></section>{% endblock %}

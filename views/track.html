@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block content %}
+<a href="/orders">← All orders</a><h1>Order #{{o.id}}</h1>
+<div class="tabs">{% for date in o.dates %}<a class="{{'active' if day==loop.index0}}" href="?day={{loop.index0}}">{{date[:5]}}</a>{% endfor %}</div>
+<div class="maincols"><div>
+{% set scheduled=o.times[day]>now.timestamp() and status.index==0 %}
+<div class="sheet"><small>Delivery {{day+1}} of 7 · {{o.dates[day]}}</small>
+<h2>{{'Scheduled' if scheduled else ['Order received','Preparing your meals','Packing your order','Out for delivery','Delivered'][status.index]}}</h2>
+<div class="timeline">{% for text in ['Order received','Preparing meals','Packing meals','Handed to the courier','Delivered'] %}
+<div class="{{'reached' if loop.index0<=status.index}}"><span>{{'✓' if loop.index0<=status.index else loop.index}}</span>{{text}}</div>{% endfor %}</div>
+<p class="sub">Status updates automatically in Grove. This is a simulated delivery without live GPS.</p></div>
+<div class="sheet"><h3>Day {{day+1}} · {{o.days[day].kcal}} kcal per person</h3>
+{% for r in o.days[day].meals %}<div class="entry row mini"><div class="line">{{pic(r.id)}}<div><small>{{slots[loop.index0]}}</small>{{names[r.id]}} × {{r.size}}</div></div><b>{{fmt(r.price*o.people)}}</b></div>{% endfor %}</div></div>
+<div><div class="tile block"><small>{{icon('map-pin')}} Almaty</small><h3>{{o.address.street}}</h3><p>{{o.address.details}}</p>
+<a class="under" rel="noreferrer" target="_blank" href="https://www.openstreetmap.org/?mlat={{o.address.lat}}&mlon={{o.address.lon}}">View on map</a></div>
+<div class="sheet"><small>{{payments.get(o.method,'Pay on delivery')}}</small><h2>{{fmt(o.total)}}</h2>7 days · {{o.people}} {{'person' if o.people==1 else 'people'}}</div>
+{{download(o)}}{{chart(o.days,true)}}</div></div>
+{% if status.index<4 %}<script>
+setInterval(async()=>{
+ try{
+ const data=await (await fetch('/orders/{{o.id}}/status?day={{day}}',{cache:"no-store"})).json();
+ if(data.index!=={{status.index}}||data.scheduled!=={{scheduled|tojson}})location.reload();
+ }catch{}
+},5000);
+</script>{% endif %}{% endblock %}

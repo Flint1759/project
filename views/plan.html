@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block content %}
+{% set meals=week.children[day].children %}{% set n=week.children[day].nutrients %}
+<div class="row"><div><small>Almaty · Weekly meal plan</small><h1>Hello, {{g.user.name}}!</h1></div><a href="/settings" class="btn">{{icon('sliders-horizontal')}} Edit preferences</a></div>
+<div class="trio metrics">
+{% for ic,k,v in [('calendar-days','Daily goal',p.target|string+' kcal'),('flame','Calories on day '~(day+1),n.kcal|round|int|string+' kcal'),('wallet','Daily cost',fmt(daycost))] %}<div class="tile line">{{icon(ic)}}<div><span>{{k}}</span><strong>{{v}}</strong></div></div>{% endfor %}</div>
+<div class="maincols">
+<div><div class="sheet"><div class="row"><h2>Weekly menu</h2>{% if state.undo %}<form action="/change" method="post">{{token()}}<input type="hidden" name="day" value="{{day}}"><button class="link" name="action" value="undo">Undo</button></form>{% endif %}</div>
+<div class="tabs">{% for i in range(7) %}<a href="?day={{i}}" class="{{'active' if day==i}}"><span>Day </span>{{i+1}}</a>{% endfor %}</div>
+<div class="foodgrid">{% for r in meals %}{% set i=loop.index0 %}
+{% if r.id is none %}<a href="/menu?day={{day}}&slot={{i}}" class="emptybox"><small>{{slots[i]}}</small>＋ Choose a dish</a>
+{% else %}<article class="card"><a href="/dish/{{r.id}}?day={{day}}&quarter={{(r.size*4)|int}}">{{pic(r.id)}}<div class="pad"><small>{{slots[i]}} · {{r.nutrients.kcal|round|int}} kcal</small><h3>{{names[r.id]}}</h3><b>{{fmt(price(r))}}</b> · × {{r.size}}</div></a>
+<div class="row actions"><a href="/menu?day={{day}}&slot={{i}}">Swap</a><form method="post" action="/change">{{token()}}<input type="hidden" name="day" value="{{day}}"><input type="hidden" name="slot" value="{{i}}"><button name="action" value="remove" class="link" aria-label="Remove {{names[r.id]}}">×</button></form></div></article>{% endif %}{% endfor %}</div>
+<p class="sub">Per person · Protein {{n.protein|round|int}} g · Fat {{n.fat|round|int}} g · Carbs {{n.carbs|round|int}} g</p></div>
+{{chart(week.children)}}</div>
+<div>{{receipt()}}
+{% if g.orders %}{% set o=g.orders[0] %}<a class="tile block" href="/orders/{{o.id}}"><small>{{icon('truck')}} Latest order</small><h3>#{{o.id}}</h3>Track delivery →</a>{% endif %}
+<div class="tile block"><small>{{icon('map-pin')}} Delivery</small><h3>{{state.address.street if state.address else 'Almaty'}}</h3><p>All four meals arrive together in one delivery each day.</p></div>
+</div></div>{% endblock %}

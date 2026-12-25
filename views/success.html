@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Order confirmed · Grove{% endblock %}
+{% block content %}
+<section class="celebrate">
+ <div class="thanks">
+  <div class="seal">{{icon('check')}}</div>
+  <small>Grove · Order #{{o.id}}</small>
+  <h1>{{'Order placed!' if o.method=='cash' else 'Payment successful!'}}</h1>
+  <p>Thanks, {{g.user.name}}! Your week is planned.</p>
+ </div>
+ <section class="ticket">
+  <div class="row">
+   <div><small>Weekly meal plan</small><h2>{{fmt(o.total)}}</h2>{{payments.get(o.method,'Pay on delivery')}}</div>
+   <div class="stack">{% for m in o.days[0].meals %}{{pic(m.id)}}{% endfor %}</div>
+  </div>
+  <div class="tear"></div>
+  <div class="ticketline">{{icon('calendar-days')}} <span>First delivery</span><b>{{o.dates[0]}}</b></div>
+  <div class="ticketline">{{icon('map-pin')}} <span>Almaty</span><b>{{o.address.street}}</b></div>
+  <div class="ticketline">{{icon('truck')}} <span>7 deliveries</span><b>{{o.people * 28}} meals · {{o.people}} {{'person' if o.people == 1 else 'people'}}</b></div>
+  <div class="tools"><a class="btn" href="/orders/{{o.id}}">Track order {{icon('arrow-right')}}</a>
+   {{download(o)}}
+  </div>
+ </section>
+</section>
+<p class="sub fineprint">No money was charged. Delivery is simulated within Grove.</p>
+{% endblock %}
