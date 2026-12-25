@@ -1,0 +1,6 @@
+[
+  {"name":"banana","serving_g":50,"energy":44.5,"protein":0.5,"carbohydrate":11.5,"lipid":0.15},
+  {"name":"avocado","serving_g":50,"energy":80,"protein":1,"carbohydrate":4.5,"lipid":7.5},
+  {"name":"chicken","serving_g":200,"energy":330,"protein":62,"carbohydrate":0,"lipid":7.2},
+  {"name":"Greek yogurt","serving_g":200,"energy":146,"protein":20,"carbohydrate":8,"lipid":4}
+]
