@@ -8,9 +8,8 @@ recommendations, online payments and delivery tracking.
 The project implements MVC architecture, SOLID principles
 and 13 Design patterns.
 
-## 🎬 Exam Video Presentation
+## Exam Video Presentation
 
-Watch our project presentation, including system architecture,
-application functionality and the implementation of 13 design patterns.
+Explore our project presentation, where we introduce Grove’s main features, explain its software architecture and demonstrate the practical application of 13 Design Patterns.
 
 [▶ Watch Grove Presentation on YouTube](https://www.youtube.com/watch?v=7dEtaAjp1d4)
